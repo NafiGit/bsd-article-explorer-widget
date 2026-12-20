@@ -1,0 +1,10 @@
+{
+  "name": "bsd-article-explorer",
+  "version": "1.0.0",
+  "description": "Embeddable explorer for a BlogLLM article about a claimed proof of the BSD rank conjecture",
+  "license": "MIT",
+  "main": "widget/curve.js",
+  "scripts": {
+    "test": "node --test"
+  }
+}
