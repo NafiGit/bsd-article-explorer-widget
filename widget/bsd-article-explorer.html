@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSD article explorer</title>
+<style>
+  :root { --bg:#07080c; --card:#10121a; --line:#252936; --text:#ececf1; --muted:#a2a7b5; --gold:#FFD60A; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.55 system-ui, sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:18px 16px; }
+  h1 { margin:0; font-size:clamp(19px, 4.4vw, 26px); line-height:1.25; }
+  h2 { margin:0 0 10px; font-size:18px; color:var(--gold); }
+  p { margin:0 0 12px; }
+  a { color:var(--gold); overflow-wrap:anywhere; }
+  .sub, .note, footer { color:var(--muted); }
+  .sub { margin:6px 0 14px; }
+  .note, footer { font-size:13px; }
+  button { font:inherit; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:7px 12px; cursor:pointer; }
+  button:hover { border-color:var(--gold); }
+  button:disabled { opacity:.4; cursor:default; border-color:var(--line); }
+  :focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+  [role=tablist] { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  [role=tab][aria-selected=true] { background:var(--gold); border-color:var(--gold); color:var(--bg); font-weight:600; }
+  [role=tabpanel] { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; padding:0; list-style:none; }
+  .chips li { border:1px solid var(--gold); color:var(--gold); border-radius:999px; padding:3px 11px; font-size:13px; }
+  .caveat { border-left:3px solid var(--gold); background:var(--bg); padding:10px 12px; border-radius:0 8px 8px 0; }
+  .nav { display:flex; justify-content:space-between; margin:12px 0; }
+  canvas { display:block; width:100%; height:300px; background:var(--bg); border:1px solid var(--line); border-radius:8px; }
+  .control { display:grid; grid-template-columns:1.5em 1fr 3em; align-items:center; gap:8px; margin-top:8px; }
+  input[type=range] { width:100%; accent-color:var(--gold); }
+  output { font-variant-numeric:tabular-nums; text-align:right; }
+  .presets { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+  .warn { color:var(--gold); font-weight:600; }
+  #points { overflow-wrap:anywhere; }
+  textarea { width:100%; min-height:96px; margin:4px 0 8px; padding:8px; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; font:12px/1.5 ui-monospace, monospace; resize:vertical; }
+  h3 { margin:18px 0 6px; font-size:15px; }
+  ul.links { padding-left:18px; }
+  ul.links li { margin-bottom:8px; }
+  footer { border-top:1px solid var(--line); padding-top:10px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>896 Pages, 40 Lean Checks, Still Not a Solved Prize</h1>
+    <p class="sub">A guided read of one article about a claimed proof. This page does not verify it.</p>
+  </header>
+
+  <div role="tablist" aria-label="Article steps">
+    <button type="button" role="tab" id="tab1" aria-controls="panel1">1 The problem</button>
+    <button type="button" role="tab" id="tab2" aria-controls="panel2">2 The claim</button>
+    <button type="button" role="tab" id="tab3" aria-controls="panel3">3 What was checked</button>
+    <button type="button" role="tab" id="tab4" aria-controls="panel4">4 What remains open</button>
+    <button type="button" role="tab" id="tab5" aria-controls="panel5">5 Try the curve</button>
+    <button type="button" role="tab" id="tab6" aria-controls="panel6">6 Sources and embed</button>
+  </div>
+
+  <section role="tabpanel" id="panel1" aria-labelledby="tab1">
+    <h2>The problem, in plain words</h2>
+    <p>Start with one equation: <strong>y² = x³ + ax + b</strong>. For suitable a and b this is an <strong>elliptic curve</strong>. You can plot it, and step 5 lets you change a and b yourself.</p>
+    <p>The hard question is not the picture. It is which points on the curve have <strong>rational</strong> coordinates, meaning fractions. Those points can be combined by a geometric rule, and a few starting points can generate all the others. The number of independent starting points needed is the <strong>rank</strong>. Rank 0 means only finitely many rational points. Higher rank means infinitely many, generated from that many independent ones.</p>
+    <p>There is a second, completely different way to look at the same curve: count its points modulo each prime, the way you count solutions in clock arithmetic. Those counts are packaged into one analytic object, the <strong>L-function</strong>. Near s=1 it behaves like a power of (s-1), and that power is its order of vanishing.</p>
+    <p class="caveat">Birch and Swinnerton-Dyer says these two worlds agree: rank equals the order of vanishing at s=1. Counting points modulo primes should tell you how many independent rational points exist.</p>
+    <p>That bridge is why this is a Millennium Prize Problem. One side is arithmetic you can touch. The other side is analysis. Nobody had proved they always match, for every elliptic curve over the rationals.</p>
+    <ul class="chips"><li>Equation: y² = x³ + ax + b</li><li>Rank: independent rational points</li><li>L-function: built from counts modulo primes</li></ul>
+  </section>
+
+  <section role="tabpanel" id="panel2" aria-labelledby="tab2" hidden>
+    <h2>The claim</h2>
+    <p>On 19 December 2026, OpenAI added four maths manuscripts to <code>openai/math</code>. The lead paper, 896 pages long, claims a proof of the rank part of the Birch and Swinnerton-Dyer (BSD) conjecture.</p>
+    <p>The <strong>rank</strong> of an elliptic curve counts its independent rational points. Each curve also has an L-function, and one can ask for the order to which it vanishes at s=1.</p>
+    <p class="caveat">The claim: rank equals that order of vanishing, for every elliptic curve over Q.</p>
+    <ul class="chips"><li>896 pages</li><li>4 manuscripts</li><li>$1M Clay prize problem (one of seven)</li></ul>
+  </section>
+
+  <section role="tabpanel" id="panel3" aria-labelledby="tab3" hidden>
+    <h2>What was checked</h2>
+    <p>The work comes with a formalization in Lean, where a computer verifies each logical step.</p>
+    <p>Andrew Sutherland (MIT) reported that all 40 checks passed, run on separate machines using exported proofs.</p>
+    <p class="caveat"><strong>Caveat:</strong> Lean checks the formal statement, not the headline. If the formal statement is weaker than the headline claim, the checks still pass.</p>
+    <ul class="chips"><li>40/40 checks</li><li>Lean</li></ul>
+  </section>
+
+  <section role="tabpanel" id="panel4" aria-labelledby="tab4" hidden>
+    <h2>What remains open</h2>
+    <p>The leading coefficient is left undetermined in general, as OpenAI's own page says.</p>
+    <p>The Clay Mathematics Institute still lists BSD as unsolved.</p>
+    <p>The prize needs publication in a journal, wide acceptance, and at least two years to pass after publication.</p>
+    <ul class="chips"><li>Coefficient: open</li><li>Clay: unsolved</li></ul>
+  </section>
+
+  <section role="tabpanel" id="panel5" aria-labelledby="tab5" hidden>
+    <h2>Try the curve y² = x³ + ax + b</h2>
+    <canvas id="plot" role="img" aria-label="Plot of the curve"></canvas>
+    <div class="control"><label for="a">a</label><input type="range" id="a" min="-10" max="10" step="1"><output id="aOut" for="a"></output></div>
+    <div class="control"><label for="b">b</label><input type="range" id="b" min="-20" max="20" step="1"><output id="bOut" for="b"></output></div>
+    <div class="presets" role="group" aria-label="Preset curves">
+      <button type="button" data-a="-1" data-b="0">a=-1, b=0</button>
+      <button type="button" data-a="0" data-b="17">a=0, b=17</button>
+      <button type="button" data-a="0" data-b="0">a=0, b=0 (singular)</button>
+    </div>
+    <div aria-live="polite">
+      <p>Discriminant: <strong id="disc"></strong></p>
+      <p class="warn" id="singular">Singular: the discriminant is 0, so this is not an elliptic curve.</p>
+      <p>Integer points with x in [-10, 10]: <strong id="count"></strong><br><span id="points"></span></p>
+    </div>
+    <h3>Counting points modulo primes</h3>
+    <p>The L-function is built from counts like these. For each prime p, count solutions of the same equation in arithmetic modulo p, plus one point at infinity. The table below is computed live for your a and b.</p>
+    <p id="modp" aria-live="polite"></p>
+    <p class="note">These small counts are ingredients, not the L-function itself, and integer points are not rank. This widget does not compute rank or L-functions, and it does not check any proof.</p>
+  </section>
+
+  <section role="tabpanel" id="panel6" aria-labelledby="tab6" hidden>
+    <h2>Sources</h2>
+    <ul class="links">
+      <li><a href="https://github.com/openai/math/tree/main/preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026" target="_blank" rel="noopener">OpenAI preprint folder on GitHub</a></li>
+      <li><a href="https://forklog.com/en/openai-claims-proof-of-rank-part-of-millennium-problem/" target="_blank" rel="noopener">ForkLog report on the claim</a></li>
+      <li><a href="https://sysnote.net/news/openai-s-birch-and-swinnerton-dyer-rank-proof-passes-all-40-of-sutherland-s-lean" target="_blank" rel="noopener">Sysnote report on the 40 Lean checks</a></li>
+      <li><a href="https://blogllm.com/p/openai-bsd-896-pages-40-lean-checks" target="_blank" rel="noopener">The BlogLLM article</a></li>
+    </ul>
+    <h3><label for="snippet">Embed this widget</label></h3>
+    <textarea id="snippet" readonly spellcheck="false">&lt;iframe src="https://blogllm.com/widgets/bsd-article-explorer.html" title="BSD article explorer" width="100%" height="880" style="border:0" loading="lazy" allow="clipboard-write"&gt;&lt;/iframe&gt;</textarea>
+    <button type="button" id="copy">Copy snippet</button> <span id="copied" class="note" role="status"></span>
+    <p class="note">The URL also accepts <code>?a=</code>, <code>?b=</code> and <code>?step=</code> parameters.</p>
+  </section>
+
+  <div class="nav">
+    <button type="button" id="prev">Prev</button>
+    <button type="button" id="next">Next</button>
+  </div>
+
+  <footer>Limits: this is a reading aid with a small curve plotter. It does not compute rank or L-functions, check any proof, or settle whether the claim is correct.</footer>
+</main>
+
+<script src="curve.js"></script>
+<script>
+(function () {
+  'use strict';
+  var M = window.CurveMath;
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+
+  // Integer query param, clamped to [min, max].
+  function param(name, min, max, fallback) {
+    var raw = params.get(name);
+    var n = raw === null || raw.trim() === '' ? NaN : Number(raw);
+    return isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
+  }
+
+  /* Steps */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role=tab]'));
+  var step = param('step', 1, tabs.length, 1);
+
+  function show(n) {
+    step = n;
+    tabs.forEach(function (tab, i) {
+      var on = i === n - 1;
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+      $('panel' + (i + 1)).hidden = !on;
+    });
+    $('prev').disabled = n === 1;
+    $('next').disabled = n === tabs.length;
+    if (n === 5) draw();
+  }
+
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { show(i + 1); });
+    tab.addEventListener('keydown', function (e) {
+      var to = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      to = (to + tabs.length) % tabs.length;
+      show(to + 1);
+      tabs[to].focus();
+    });
+  });
+  $('prev').addEventListener('click', function () { show(step - 1); });
+  $('next').addEventListener('click', function () { show(step + 1); });
+
+  /* Curve */
+  var canvas = $('plot');
+  var aIn = $('a'), bIn = $('b');
+
+  // Real roots of x^3 + a x + b: bisect between the turning points.
+  function roots(a, b) {
+    var f = function (x) { return x * x * x + a * x + b; };
+    var cuts = [-50, 50];
+    if (a < 0) { var t = Math.sqrt(-a / 3); cuts = [-50, -t, t, 50]; }
+    var found = [];
+    for (var i = 0; i < cuts.length - 1; i++) {
+      var lo = cuts[i], hi = cuts[i + 1];
+      if (Math.abs(f(lo)) < 1e-9) { found.push(lo); continue; }
+      if (Math.abs(f(hi)) < 1e-9 || f(lo) * f(hi) > 0) continue;
+      for (var k = 0; k < 60; k++) {
+        var mid = (lo + hi) / 2;
+        if (f(lo) * f(mid) <= 0) hi = mid; else lo = mid;
+      }
+      found.push(lo);
+    }
+    return found;
+  }
+
+  function niceStep(span) {
+    var raw = span / 6, pow = Math.pow(10, Math.floor(Math.log10(raw)));
+    return pow * [1, 2, 5, 10].filter(function (m) { return m * pow >= raw; })[0];
+  }
+
+  function draw() {
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return; // panel hidden
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    var c = canvas.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, w, h);
+    c.font = '11px system-ui, sans-serif';
+
+    var a = Number(aIn.value), b = Number(bIn.value);
+    var r = roots(a, b);
+    var pts = M.integerPoints(a, b, 10);
+
+    // Fit the view to the roots and integer points.
+    var xs = r.concat(pts.map(function (p) { return p[0]; }));
+    var xMin = Math.min.apply(null, xs.concat(-3)) - 2;
+    var xMax = Math.max.apply(null, xs.concat(3)) + 2.5;
+    var yMax = Math.max.apply(null, pts.map(function (p) { return Math.abs(p[1]); }).concat(7)) * 1.2;
+    var X = function (x) { return (x - xMin) / (xMax - xMin) * w; };
+    var Y = function (y) { return (yMax - y) / (2 * yMax) * h; };
+
+    function line(x1, y1, x2, y2, color) {
+      c.strokeStyle = color; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+    }
+
+    // Axes and ticks.
+    line(0, Y(0), w, Y(0), '#5b6072');
+    line(X(0), 0, X(0), h, '#5b6072');
+    c.fillStyle = '#a2a7b5';
+    var dx = niceStep(xMax - xMin), dy = niceStep(2 * yMax), v;
+    for (v = Math.ceil(xMin / dx) * dx; v <= xMax; v += dx) {
+      if (!v) continue;
+      line(X(v), Y(0) - 3, X(v), Y(0) + 3, '#5b6072');
+      c.fillText(String(v), Math.max(2, Math.min(w - 18, X(v) - 6)), Y(0) + 14);
+    }
+    for (v = Math.ceil(-yMax / dy) * dy; v <= yMax; v += dy) {
+      if (!v) continue;
+      line(X(0) - 3, Y(v), X(0) + 3, Y(v), '#5b6072');
+      c.fillText(String(v), X(0) + 6, Y(v) + 4);
+    }
+    c.fillText('x', w - 10, Y(0) - 6);
+    c.fillText('y', X(0) - 11, 11);
+
+    // Curve: sample each x interval between roots, denser near the ends.
+    var edges = r.concat(xMax);
+    c.strokeStyle = '#FFD60A'; c.lineWidth = 2; c.lineJoin = 'round';
+    for (var i = 0; i < edges.length - 1; i++) {
+      var lo = edges[i], hi = edges[i + 1];
+      if (M.curveY((lo + hi) / 2, a, b) === null) continue;
+      [1, -1].forEach(function (sign) {
+        c.beginPath();
+        for (var k = 0; k <= 300; k++) {
+          var x = lo + (hi - lo) * (1 - Math.cos(Math.PI * k / 300)) / 2;
+          var y = M.curveY(x, a, b) || 0;
+          if (k) c.lineTo(X(x), Y(sign * y)); else c.moveTo(X(x), Y(sign * y));
+        }
+        c.stroke();
+      });
+    }
+
+    // Integer points, then labels placed where they do not collide.
+    var taken = pts.map(function (p) { return [X(p[0]) - 4, Y(p[1]) - 4, 8, 8]; });
+    function free(box) {
+      return box[0] >= 0 && box[1] >= 0 && box[0] + box[2] <= w && box[1] + box[3] <= h &&
+        taken.every(function (t) {
+          return box[0] + box[2] <= t[0] || t[0] + t[2] <= box[0] ||
+                 box[1] + box[3] <= t[1] || t[1] + t[3] <= box[1];
+        });
+    }
+    pts.forEach(function (p) {
+      var px = X(p[0]), py = Y(p[1]);
+      c.fillStyle = '#FFD60A';
+      c.beginPath(); c.arc(px, py, 4, 0, 2 * Math.PI); c.fill();
+      var text = '(' + p[0] + ',' + p[1] + ')', tw = c.measureText(text).width;
+      var up = p[1] >= 0 ? -1 : 1; // prefer away from the x axis
+      var spots = [];
+      [12, 24, 36].forEach(function (d) {
+        spots.push([px - tw - 6, py + up * d], [px + 6, py + up * d],
+                   [px - tw / 2, py + up * d], [px - tw - 6, py - up * d], [px + 6, py - up * d]);
+      });
+      for (var j = 0; j < spots.length; j++) {
+        var box = [spots[j][0], spots[j][1] - 6, tw, 12];
+        if (!free(box)) continue;
+        taken.push(box);
+        c.fillStyle = '#ececf1';
+        c.textBaseline = 'middle';
+        c.fillText(text, box[0], spots[j][1]);
+        c.textBaseline = 'alphabetic';
+        break;
+      }
+    });
+  }
+
+  function update() {
+    var a = Number(aIn.value), b = Number(bIn.value);
+    var pts = M.integerPoints(a, b, 10);
+    $('aOut').textContent = a;
+    $('bOut').textContent = b;
+    $('disc').textContent = M.discriminant(a, b);
+    $('singular').hidden = !M.isSingular(a, b);
+    $('count').textContent = pts.length;
+    $('points').textContent = pts.map(function (p) { return '(' + p[0] + ', ' + p[1] + ')'; }).join('  ') || 'none in this range';
+    $('modp').textContent = [5, 7, 11, 13, 17, 19].map(function (p) {
+      return 'p=' + p + ': ' + M.pointsModP(a, b, p) + ' points';
+    }).join('   ');
+    canvas.setAttribute('aria-label', 'Plot of y squared = x cubed + (' + a + ')x + (' + b + ') with ' + pts.length + ' integer points marked');
+    draw();
+  }
+
+  aIn.value = param('a', -10, 10, -1);
+  bIn.value = param('b', -20, 20, 0);
+  aIn.addEventListener('input', update);
+  bIn.addEventListener('input', update);
+  Array.prototype.forEach.call(document.querySelectorAll('.presets button'), function (btn) {
+    btn.addEventListener('click', function () {
+      aIn.value = btn.dataset.a;
+      bIn.value = btn.dataset.b;
+      update();
+    });
+  });
+  window.addEventListener('resize', draw);
+
+  /* Copy embed snippet. Falls back for frames without clipboard access. */
+  $('copy').addEventListener('click', function () {
+    var box = $('snippet');
+    function fallback() {
+      box.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      $('copied').textContent = ok ? 'Copied.' : 'Select the text and copy it manually.';
+    }
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(box.value).then(function () { $('copied').textContent = 'Copied.'; }, fallback);
+    } else fallback();
+  });
+
+  update();
+  show(step);
+})();
+</script>
+</body>
+</html>
